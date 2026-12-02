@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>AI 全栈学习路线</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: stage rail on the left (chip row on phones), one stage's workbook on the right */
+:root {
+  --bg: #F3F5F8;
+  --surface: #FFFFFF;
+  --ink: #17202E;
+  --muted: #5A6577;
+  --line: #DCE1E9;
+  --accent: #2B55C8;
+  --accent-soft: #E3EAFB;
+  --now: #B86A00;
+  --now-soft: #FBEFD9;
+  --done: #23855A;
+  --done-soft: #DEF2E7;
+  --display: "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --body: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10151E; --surface: #18202C; --ink: #E6EAF1; --muted: #9AA5B6; --line: #2A3444;
+  --accent: #7D9BF0; --accent-soft: #1E2A47; --now: #F0B04F; --now-soft: #3A2B12;
+  --done: #5CC896; --done-soft: #15352A; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10151E; --surface: #18202C; --ink: #E6EAF1; --muted: #9AA5B6; --line: #2A3444;
+  --accent: #7D9BF0; --accent-soft: #1E2A47; --now: #F0B04F; --now-soft: #3A2B12;
+  --done: #5CC896; --done-soft: #15352A; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: 1.9rem; line-height: 1.2; }
+h2 { font-size: 1.45rem; line-height: 1.25; }
+h3 { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-family: var(--body); font-weight: 600; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.top { display: grid; gap: 14px; margin-bottom: 22px; }
+.sub { color: var(--muted); max-width: 66ch; margin: 0; }
+.meter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.bar { flex: 1 1 240px; height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.count { font-family: var(--mono); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.sync { font-size: .8rem; color: var(--muted); }
+.order { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .85rem; color: var(--muted); }
+.lang { font-family: var(--mono); font-size: .8rem; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--surface); }
+.lang.later { color: var(--muted); border-style: dashed; }
+
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px; align-items: start; }
+nav.rail { display: grid; gap: 4px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+.stage-btn { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%;
+  text-align: left; background: none; border: 1px solid transparent; border-radius: 10px; padding: 8px 10px; cursor: pointer; color: var(--ink); font: inherit; }
+.stage-btn:hover { background: var(--surface); }
+.stage-btn[aria-current="true"] { background: var(--surface); border-color: var(--line); }
+.num { font-family: var(--mono); font-size: .8rem; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line); color: var(--muted); }
+.stage-btn.is-now .num { border-color: var(--now); color: var(--now); background: var(--now-soft); }
+.stage-btn.is-done .num { border-color: var(--done); color: var(--done); background: var(--done-soft); }
+.stage-name { font-weight: 500; font-size: .92rem; line-height: 1.3; }
+.stage-dur { display: block; font-size: .75rem; color: var(--muted); }
+.mini { font-family: var(--mono); font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+main.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: grid; gap: 22px; min-width: 0; }
+.panel-head { display: grid; gap: 6px; }
+.pill { justify-self: start; font-size: .75rem; font-weight: 600; letter-spacing: .04em; padding: 2px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.pill.now { background: var(--now-soft); color: var(--now); }
+.pill.done { background: var(--done-soft); color: var(--done); }
+.goal { color: var(--muted); margin: 0; max-width: 66ch; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+section.block { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.group-title { font-size: .85rem; font-weight: 600; margin-top: 4px; }
+ul.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.check { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; padding: 5px 6px; border-radius: 8px; cursor: pointer; }
+.check:hover { background: var(--bg); }
+.check input { width: 17px; height: 17px; margin: 3px 0 0; accent-color: var(--done); cursor: pointer; }
+.check.is-checked span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.check code, .goal code { font-family: var(--mono); font-size: .85em; background: var(--bg); padding: 0 4px; border-radius: 4px; }
+.kind-task .check input { accent-color: var(--accent); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .88rem; }
+.paper-meta { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+textarea { width: 100%; min-height: 110px; resize: vertical; font: inherit; font-size: .92rem; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.hint { font-size: .8rem; color: var(--muted); margin: 0; }
+.pager { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 16px; }
+.pager button { font: inherit; font-size: .9rem; background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+.pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.pager button:disabled { opacity: .4; cursor: default; }
+
+aside.method { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.tip { border-top: 2px solid var(--line); padding-top: 10px; }
+.tip b { display: block; font-family: var(--display); font-weight: 500; margin-bottom: 2px; }
+.tip p { margin: 0; color: var(--muted); font-size: .88rem; }
+
+.kind-quiz .check input { accent-color: var(--now); }
+.coach { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: var(--bg); min-width: 0; }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 22px; font-size: .9rem; }
+.split b { display: block; font-size: .75rem; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.coach-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.copy { font: inherit; font-size: .85rem; font-weight: 600; background: var(--accent); color: var(--surface); border: 0; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+.copy:hover { filter: brightness(1.08); }
+pre.prompt { margin: 0; max-height: 220px; overflow: auto; white-space: pre-wrap; font-family: var(--mono); font-size: .8rem; line-height: 1.55;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--ink); }
+
+@media (max-width: 820px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.rail { position: static; display: flex; overflow-x: auto; gap: 6px; padding-bottom: 6px; scrollbar-width: thin; }
+  .stage-btn { grid-template-columns: 30px auto; flex: 0 0 auto; width: auto; border-color: var(--line); background: var(--surface); }
+  .stage-btn .mini { display: none; }
+  .stage-dur { display: none; }
+  main.panel { padding: 18px; }
+  h1 { font-size: 1.55rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>从 Python 到 AI 全栈与 Agent</h1>
+    <p class="sub">九个阶段都绑在同一个检索项目上：学一点，就在项目里用一点。时长写成学习小时，是粗估。你现在每周约 40 小时，但多出来的时间先换深度：主线约 20 小时，研究线约 10 小时，复习和记录约 5 小时，机动约 5 小时。以过关和自测为准，不按日历硬推。</p>
+    <div class="meter">
+      <div class="bar" role="progressbar" aria-label="总进度" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="barFill"></i></div>
+      <span class="count" id="count">0 / 0 项</span>
+      <span class="sync" id="sync">正在读取进度…</span>
+    </div>
+    <div class="order" aria-label="语言顺序">
+      <span>语言顺序</span>
+      <span class="lang">Python</span><span>→</span><span class="lang">TypeScript</span><span>→</span><span class="lang">Java</span>
+      <span class="lang later">Go：岗位要求再学</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="rail" id="rail" aria-label="学习阶段"></nav>
+    <main class="panel" id="panel" aria-live="polite"></main>
+  </div>
+
+  <aside class="method" aria-label="学习方法">
+    <div class="tip"><b>学一点就用一点</b><p>学完一个知识点就写进项目，不先刷完整本教程。</p></div>
+    <div class="tip"><b>让 AI 当家教，不当代写</b><p>每个阶段复制那段提示词再开聊：一次一个问题，答错先给提示，讲完让你复述。阶段 1–2 代码自己写。</p></div>
+    <div class="tip"><b>自测过了才算过关</b><p>关掉 AI，用自己的话回答本阶段的自测题。答不出就回去再学，不勾。</p></div>
+    <div class="tip"><b>每次留记录和复习题</b><p>做出了什么、卡在哪里，再抄下 AI 给的 3 道复习题，下次开始前先做。</p></div>
+    <div class="tip"><b>头两周记实际小时</b><p>在阶段记录里写每天学了多久。实际明显少于 40 小时，或自测答不出，就按实际重排。</p></div>
+    <div class="tip"><b>语法不用背</b><p>API 细节可以查或让 AI 写；原理、调试和读懂代码必须真正掌握。</p></div>
+  </aside>
+</div>
+
+<script>
+const STAGES = [
+  { id: "s0", name: "准备环境", dur: "约 5 小时",
+    goal: "把写代码、跑代码、存代码的工具装好。",
+    groups: [{ title: "学什么", items: ["安装 Python 3", "安装 VS Code 和 Python 插件", "安装 Git，设置用户名和邮箱", "终端基本命令：<code>cd</code>、<code>ls</code>、<code>pwd</code>、运行脚本", "用 <code>venv</code> 建虚拟环境并激活"] }],
+    tasks: ["建好项目文件夹，第一次提交到 Git"],
+    pass: ["能在终端里运行自己写的脚本"],
+    links: [["Python 官方教程", "https://docs.python.org/3/tutorial/"], ["Pro Git 中文版", "https://git-scm.com/book/zh/v2"], ["ruff", "https://docs.astral.sh/ruff/"], ["pre-commit", "https://pre-commit.com/"]] },
+  { id: "s1", name: "Python 基础", dur: "20–30 小时",
+    goal: "对应项目计划第 1–2 周：手写一个最小的关键词搜索。",
+    groups: [
+      { title: "前半", items: ["变量，以及 int、float、str、bool", "list 和 dict 的增删改查", "for / while 循环和 if 判断", "定义函数：参数和返回值", "<code>open</code> 读写文件，<code>json.load</code> / <code>json.dump</code>"] },
+      { title: "后半", items: ["字符串处理：大小写、切词、去标点", "用 dict 统计词频", "用 try / except 处理文件不存在等错误", "把代码拆成多个文件并 import", "set，以及用 pip 安装第三方包", "Git：init、add、commit、log"] }],
+    tasks: ["把 5 篇文档存成 JSON，写 <code>search(query)</code> 返回包含查询词的文档 ID", "按词频给结果打分排序，手算一条查询的分数，和程序输出核对"],
+    pass: ["关掉 AI 后能逐行解释代码", "改一个输入，能先预测出结果"],
+    links: [["Python 官方教程", "https://docs.python.org/3/tutorial/"]] },
+  { id: "s2", name: "Python 进阶和数据", dur: "20–30 小时",
+    goal: "用真正的工具做 TF-IDF 检索，并能手算核对。",
+    groups: [{ title: "学什么", items: ["类（class）基础", "类型标注", "列表推导式", "用 pathlib 处理路径", "用 pytest 写第一个测试", "numpy 数组入门", "pandas 读表和筛选", "向量、点积、余弦相似度"] }],
+    tasks: ["用 scikit-learn 的 TfidfVectorizer 做检索", "手算一条查询的排序来核对程序"],
+    pass: ["程序排序和手算一致", "一条命令就能重跑全部结果"],
+    links: [["scikit-learn 文本特征", "https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction"], ["NumPy 快速入门", "https://numpy.org/doc/stable/user/quickstart.html"], ["pandas 十分钟入门", "https://pandas.pydata.org/docs/user_guide/10min.html"], ["pytest 入门", "https://docs.pytest.org/en/stable/getting-started.html"], ["mypy", "https://mypy.readthedocs.io/en/stable/"], ["GitHub Actions：Python", "https://docs.github.com/en/actions/tutorials/build-and-test-code/python"]] },
+  { id: "s3", name: "实验和评估", dur: "约 40 小时",
+    goal: "对应项目计划第 3–8 周：正式数据、两种方法、诚实的对照与失败分析。",
+    groups: [{ title: "学什么", items: ["Precision 和 Recall", "手算一次 nDCG@10", "BM25 的直觉", "每次只改一项的对照实验", "实验日志：命令、配置、日期、结果"] }],
+    tasks: ["导入正式数据，登记许可和版本，冻结划分", "BM25 与向量检索逐条查询比较", "分析约 20 个失败查询，写成错误卡片"],
+    pass: ["得到完整对照表，提升和没提升都如实记录"],
+    papers: [["BEIR", "https://arxiv.org/abs/2104.08663", "2021"], ["Sentence-BERT", "https://arxiv.org/abs/1908.10084", "2019"], ["Dense Passage Retrieval", "https://arxiv.org/abs/2004.04906", "2020"]],
+    links: [] },
+  { id: "s4", name: "后端", dur: "30–40 小时",
+    goal: "从这里开始是 AI 全栈扩展：把检索器变成别人能调用的服务。",
+    groups: [{ title: "学什么", items: ["HTTP：请求方法、状态码、JSON", "REST 接口设计", "FastAPI 路由和参数", "pydantic 数据模型", "SQL：SELECT、INSERT、JOIN", "PostgreSQL 和 pgvector", "Docker：镜像、容器、compose"] }],
+    tasks: ["把检索器做成 <code>/search</code> 接口", "把文档数据存进数据库"],
+    pass: ["别人照着说明，用 Docker 就能启动"],
+    links: [["FastAPI 教程", "https://fastapi.tiangolo.com/tutorial/"], ["MDN：HTTP", "https://developer.mozilla.org/zh-CN/docs/Web/HTTP"], ["PostgreSQL 教程", "https://www.postgresql.org/docs/current/tutorial.html"], ["pgvector", "https://github.com/pgvector/pgvector"], ["Docker 入门", "https://docs.docker.com/get-started/"], ["Alembic", "https://alembic.sqlalchemy.org/en/latest/"]] },
+  { id: "s5", name: "前端", dur: "30–40 小时",
+    goal: "做一个能用的搜索页面。可以用 AI 生成代码，但每一段都要看得懂。",
+    groups: [{ title: "学什么", items: ["HTML 结构和语义", "CSS 布局：flex 和 grid", "JavaScript：变量、函数、数组方法", "异步：Promise、async / await、fetch", "TypeScript 基础类型", "React：组件和 props", "React：state 和 effect", "用浏览器开发者工具调试"] }],
+    tasks: ["搜索页：输入问题，显示结果和来源"],
+    pass: ["能讲出每段代码的作用", "出错时能自己调试修好"],
+    links: [["MDN 中文", "https://developer.mozilla.org/zh-CN/"], ["TypeScript 手册", "https://www.typescriptlang.org/docs/handbook/"], ["React 中文教程", "https://zh-hans.react.dev/learn"]] },
+  { id: "s6", name: "大模型应用", dur: "30–40 小时",
+    goal: "检索之后生成带引用的回答，并认真评估它哪里会错。",
+    groups: [{ title: "学什么", items: ["token 和上下文窗口", "temperature 等生成参数", "流式输出", "prompt 设计", "Python 的 async / await", "在本地跑一个小模型"] }],
+    tasks: ["检索后生成带引用的回答", "用 Ragas 和 LLM-as-a-Judge 评估回答质量"],
+    pass: ["能举出 5 个回答出错的例子，并说清原因"],
+    papers: [["Retrieval-Augmented Generation", "https://arxiv.org/abs/2005.11401", "2020"], ["Lost in the Middle", "https://arxiv.org/abs/2307.03172", "2023"], ["Ragas", "https://arxiv.org/abs/2309.15217", "2023"], ["Judging LLM-as-a-Judge", "https://arxiv.org/abs/2306.05685", "2023"], ["Attention Is All You Need（选读）", "https://arxiv.org/abs/1706.03762", "2017"]],
+    links: [] },
+  { id: "s7", name: "Agent", dur: "20–30 小时",
+    goal: "让模型自己决定什么时候调用工具，并且能稳稳地处理失败。",
+    groups: [{ title: "学什么", items: ["工具调用（function calling）", "ReAct：推理和调用工具交替进行", "错误处理、重试和超时", "运行日志，能追查每一步"] }],
+    tasks: ["让模型自己决定何时调用检索", "失败时能重试或停下"],
+    pass: ["不用框架，先手写一个能跑的循环", "之后再看 LangChain 这类框架"],
+    papers: [["ReAct", "https://arxiv.org/abs/2210.03629", "2022"]],
+    links: [] },
+  { id: "s8", name: "Java（选做）", dur: "以后再说",
+    goal: "回国求职前对照目标岗位要求，再决定做不做。",
+    groups: [{ title: "学什么", items: ["Java 核心语法", "集合：List、Map", "面向对象", "Spring Boot 入门"] }],
+    tasks: ["用 Java 重写 <code>/search</code> 接口"],
+    pass: ["对照目标岗位要求后决定是否继续"],
+    links: [["Java 官方学习", "https://dev.java/learn/"], ["Spring Boot", "https://spring.io/projects/spring-boot"]] }
+];
+
+// 和 AI 一起学：每阶段 AI 的分工与不开 AI 的自测题（见 reports/learning-path-v1.md 第五节）
+const COACH = {
+  s0: { ai: "一步步带你装环境、解释报错", self: "每条命令自己敲", code: "不要替我执行命令；告诉我下一步敲什么、为什么，报错时先问我看到了什么。",
+        quiz: ["虚拟环境解决什么问题？", "<code>git add</code> 和 <code>git commit</code> 各做什么？", "不看笔记，从新建文件夹到运行脚本走一遍"] },
+  s1: { ai: "讲解、提示、指出哪一行有错", self: "全部代码", code: "不要给我完整代码。只讲概念、给提示、指出哪一行有问题，代码由我自己写。",
+        quiz: ["list 和 dict 各在什么时候用？", "不看代码，讲出 <code>search(query)</code> 每一步做了什么", "文件不存在时程序会怎样？你是怎么处理的？"] },
+  s2: { ai: "讲解、提示、指出哪一行有错", self: "全部代码，以及手算核对", code: "不要给我完整代码。只讲概念、给提示、指出哪一行有问题；手算部分让我自己算，你只核对。",
+        quiz: ["IDF 为什么让常见词的权重变小？", "余弦相似度为什么要除以向量长度？", "你写的 pytest 测试在检查什么？"] },
+  s3: { ai: "解释指标，写画图和统计脚本草稿", self: "实验数字、错误分类和结论", code: "可以写画图和统计脚本的草稿，但不要修改或挑选实验数字；错误分类和结论由我来定，你只提问。",
+        quiz: ["Precision 和 Recall 各回答什么问题？", "nDCG 为什么更看重排名靠前的结果？", "你的失败案例里最常见的一类是什么？证据是哪几条？"] },
+  s4: { ai: "写样板代码，关键逻辑留空", self: "路由逻辑、数据模型和错误处理", code: "样板代码可以你写；路由逻辑、数据模型和错误处理留成 TODO(me)，说明我要写什么、要权衡什么，然后等我写完再继续。",
+        quiz: ["404 和 500 分别说明是谁出了错？", "一个 <code>/search</code> 请求从进入到返回经过哪些代码？", "镜像和容器有什么区别？"] },
+  s5: { ai: "生成页面代码", self: "讲出每段作用，自己调试", code: "可以生成代码，但每段之后问我它的作用；出错时先让我用开发者工具自己定位，再给提示。",
+        quiz: ["state 和 props 有什么区别？", "fetch 为什么要 await？不等会怎样？", "你是怎样用开发者工具定位一个报错的？"] },
+  s6: { ai: "生成调用和评估代码", self: "判断回答错在检索还是生成", code: "可以生成调用和评估代码；看到错误回答时，先让我判断错在检索还是生成，再说你的看法。",
+        quiz: ["上下文窗口满了会发生什么？", "temperature 调高调低分别影响什么？", "举一个你的系统答错的例子：错在检索还是生成？"] },
+  s7: { ai: "解释概念，帮你查错", self: "先手写循环，再看框架", code: "不要直接给框架代码。先带我手写一个最小的工具调用循环，关键步骤留 TODO(me) 给我写。",
+        quiz: ["ReAct 每一轮包含哪几步？", "工具调用失败时，为什么不能无限重试？", "怎样从日志里追查某一步的决定？"] },
+  s8: { ai: "写样板代码，关键逻辑留空", self: "接口逻辑和数据结构", code: "样板代码可以你写；接口逻辑和数据结构留成 TODO(me)，说明要权衡什么，然后等我写完。",
+        quiz: ["Java 的 List 和 Map 对应 Python 里的什么？", "一个 Spring Boot 接口从请求到返回经过哪些层？", "Java 版和 Python 版 <code>/search</code> 最大的差别是什么？"] }
+};
+// 工业级做法：团队里交付代码的通用工程实践（见 reports/learning-path-v1.md 第七节；未对照具体岗位要求）
+const ENG = {
+  s0: ["Git 用分支开发，写清楚提交信息", "<code>.gitignore</code> 排除密钥、数据和缓存", "<code>pyproject.toml</code> 管理依赖并锁定版本", "ruff 自动格式化和检查", "pre-commit 在提交前自动运行检查"],
+  s1: ["函数短小、只做一件事、命名说清用途", "读懂报错堆栈，定位到出错的行", "用 <code>logging</code> 代替 <code>print</code>"],
+  s2: ["关键函数都有 pytest 测试", "类型标注并用 mypy 检查", "GitHub Actions 在每次推送时自动跑检查和测试"],
+  s3: ["参数写进配置文件，不改代码", "记录数据版本和随机种子", "换人一条命令能复现同一张结果表"],
+  s4: ["配置和密钥走环境变量", "输入校验和统一的错误返回", "用 Alembic 做数据库迁移", "<code>/health</code> 健康检查和结构化日志", "用 TestClient 写接口测试"],
+  s5: ["ESLint 和 Prettier", "每个请求处理加载中、出错、无结果三种状态", "键盘可操作、表单有标签"],
+  s6: ["调用模型设超时、重试和限流", "记录每次请求的 token 用量和成本", "固定一套评估问题，每次改 prompt 或模型都重跑对比"],
+  s7: ["工具调用前校验参数，限定能做的操作", "设最大步数和花费上限", "每一步都有可追踪的日志", "出过错的案例存成回归测试"],
+  s8: ["Maven 或 Gradle 构建", "JUnit 测试", "Spring 按环境区分配置"]
+};
+const groupsOf = (st) => st.groups.map(g => ({ title: g.title === "学什么" ? "基础" : g.title, items: g.items })).concat([{ title: "工业级做法", items: ENG[st.id] }]);
+const plain = (h) => String(h).replace(/<[^>]+>/g, "");
+function tutorPrompt(st) {
+  const c = COACH[st.id];
+  return `我在学「${st.name}」。阶段目标：${plain(st.goal)}
+我的水平：<填：例如 Python 入门，会写函数>
+今天想弄懂：<填一个知识点、一段代码或一个报错>
+
+请做我的家教，规则：
+1. 先问我 1–2 个问题，确认我已经知道什么，再开始讲。
+2. 每次只问一个问题，等我回答再继续；回复保持简短。
+3. 用提问和提示带我自己推出答案。我答错先给提示让我再试；第二次还错再讲解，并说明我错在哪。
+4. 每讲完一个难点，让我用自己的话复述，或写几行代码验证。
+5. 写代码：${c.code}
+6. 结束时出 3 道复习题（我下次先做），并列出我今天暴露的薄弱点。
+7. 不确定的事直接说不确定，不编造引用、数据或实验结果。`;
+}
+
+const LOCAL_KEY = "ai-fullstack-path-v1";
+let state = { done: {}, notes: {} };
+let current = null;
+let ref = null, mode = "none", readOnly = false;
+let saveTimer = null, writing = false, dirty = false;
+
+const $ = (id) => document.getElementById(id);
+const keyOf = (stage, kind, text) => stage.id + "|" + kind + "|" + text;
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+function stageKeys(st) {
+  const k = [];
+  groupsOf(st).forEach(g => g.items.forEach(t => k.push(keyOf(st, "learn", t))));
+  st.tasks.forEach(t => k.push(keyOf(st, "task", t)));
+  st.pass.forEach(t => k.push(keyOf(st, "pass", t)));
+  (st.papers || []).forEach(p => k.push(keyOf(st, "paper", p[0])));
+  COACH[st.id].quiz.forEach(t => k.push(keyOf(st, "quiz", t)));
+  return k;
+}
+function stats(st) { const k = stageKeys(st); const d = k.filter(x => state.done[x]).length; return { d, n: k.length }; }
+function nowStage() { const s = STAGES.find(st => { const { d, n } = stats(st); return d < n && st.id !== "s8"; }); return s ? s.id : "s8"; }
+
+function renderTop() {
+  let d = 0, n = 0;
+  STAGES.forEach(st => { const s = stats(st); d += s.d; n += s.n; });
+  const pct = n ? Math.round(d / n * 100) : 0;
+  $("barFill").style.width = pct + "%";
+  $("bar").setAttribute("aria-valuenow", String(pct));
+  $("count").textContent = d + " / " + n + " 项";
+}
+
+function renderRail() {
+  const now = nowStage();
+  $("rail").innerHTML = STAGES.map((st, i) => {
+    const { d, n } = stats(st);
+    const cls = d === n ? "is-done" : (st.id === now ? "is-now" : "");
+    return `<button class="stage-btn ${cls}" data-id="${st.id}" aria-current="${st.id === current}">
+      <span class="num">${d === n ? "✓" : i}</span>
+      <span><span class="stage-name">${esc(st.name)}</span><span class="stage-dur">${esc(st.dur)}</span></span>
+      <span class="mini">${d}/${n}</span></button>`;
+  }).join("");
+}
+
+function checkList(st, kind, items, label) {
+  return `<ul class="checks kind-${kind}">` + items.map(t => {
+    const k = keyOf(st, kind, label ? label(t) : t);
+    const on = !!state.done[k];
+    const text = kind === "paper"
+      ? `<a href="${esc(t[1])}" target="_blank" rel="noopener">${esc(t[0])}</a> <span class="paper-meta">arXiv · ${esc(t[2])}</span>`
+      : t;
+    return `<li><label class="check ${on ? "is-checked" : ""}"><input type="checkbox" data-key="${esc(k)}" ${on ? "checked" : ""} ${readOnly ? "disabled" : ""}><span>${text}</span></label></li>`;
+  }).join("") + `</ul>`;
+}
+
+function renderPanel() {
+  const i = STAGES.findIndex(s => s.id === current);
+  const st = STAGES[i];
+  const c = COACH[st.id];
+  const { d, n } = stats(st);
+  const now = nowStage();
+  const pill = d === n ? `<span class="pill done">已完成</span>` : (st.id === now ? `<span class="pill now">当前阶段</span>` : `<span class="pill">阶段 ${i}</span>`);
+  const learn = groupsOf(st).map(g => `<div class="group-title">${esc(g.title)}</div>` + checkList(st, "learn", g.items)).join("");
+  const papers = st.papers && st.papers.length ? `<section class="block"><h3>配读论文</h3>${checkList(st, "paper", st.papers, p => p[0])}<p class="hint">先读摘要、图和结论，再在项目里实现一个最小版本。</p></section>` : "";
+  const links = st.links.length ? `<section class="block"><h3>官方资料</h3><div class="links">${st.links.map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join("")}</div></section>` : "";
+  $("panel").innerHTML = `
+    <div class="panel-head">${pill}<h2>${i} · ${esc(st.name)}</h2><p class="goal">${st.goal} <span class="mini">（${esc(st.dur)} · ${d}/${n}）</span></p></div>
+    <div class="cols">
+      <section class="block"><h3>学什么</h3>${learn}</section>
+      <div style="display:grid;gap:22px;align-content:start;min-width:0">
+        <section class="block"><h3>在项目里做</h3>${checkList(st, "task", st.tasks)}</section>
+        <section class="block"><h3>过关标准</h3>${checkList(st, "pass", st.pass)}</section>
+        <section class="block"><h3>过关前自测（不开 AI）</h3>${checkList(st, "quiz", c.quiz)}<p class="hint">用自己的话答得出来才勾。</p></section>
+      </div>
+    </div>
+    ${papers}${links}
+    <section class="coach" aria-label="和 AI 一起学">
+      <div class="coach-head"><h3>和 AI 一起学</h3><button class="copy" type="button" data-copy="${st.id}">复制家教提示词</button></div>
+      <div class="split"><div><b>AI 可以</b>${esc(c.ai)}</div><div><b>你自己做</b>${esc(c.self)}</div></div>
+      <pre class="prompt" id="prompt-${st.id}">${esc(tutorPrompt(st))}</pre>
+      <p class="hint">贴进 ChatGPT 或 Claude 开新对话，把尖括号里的内容换掉。规则综合自 <a href="https://openai.com/index/chatgpt-study-mode/" target="_blank" rel="noopener">ChatGPT Study Mode</a>、<a href="https://github.com/microsoft/prompts-for-edu/blob/main/Students/Prompts/Tutor.MD" target="_blank" rel="noopener">Mollick 家教提示词</a>、<a href="https://ai.google.dev/gemini-api/docs/learnlm" target="_blank" rel="noopener">Google LearnLM</a> 和 <a href="https://code.claude.com/docs/en/output-styles" target="_blank" rel="noopener">Claude Code Learning 模式</a>。</p>
+    </section>
+    <section class="block"><h3>本阶段记录</h3>
+      <label for="note-${st.id}" class="hint">做出了什么、卡在哪里、关掉 AI 后能讲清哪些，以及 AI 给的 3 道复习题</label>
+      <textarea id="note-${st.id}" data-note="${st.id}" ${readOnly ? "disabled" : ""} placeholder="例如：TF-IDF 排序和手算差了一位，原因是没去标点。">${esc(state.notes[st.id] || "")}</textarea>
+    </section>
+    <div class="pager">
+      <button data-go="${i - 1}" ${i === 0 ? "disabled" : ""}>← 上一阶段</button>
+      <button data-go="${i + 1}" ${i === STAGES.length - 1 ? "disabled" : ""}>下一阶段 →</button>
+    </div>`;
+}
+
+function renderAll() {
+  const ta = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.note;
+  renderTop(); renderRail();
+  if (!ta) renderPanel();
+}
+
+function select(id, push) {
+  if (!STAGES.some(s => s.id === id)) id = nowStage();
+  current = id;
+  if (push && location.hash !== "#" + id) { try { history.replaceState(null, "", "#" + id); } catch (e) { location.hash = id; } }
+  renderRail(); renderPanel();
+  window.scrollTo({ top: Math.min(window.scrollY, $("panel").offsetTop - 12) });
+}
+
+function setSync(t) { $("sync").textContent = t; }
+
+function scheduleSave(delay) {
+  dirty = true;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, delay);
+}
+async function flush() {
+  if (mode === "local") {
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); setSync("已保存在这个浏览器"); } catch (e) { setSync("这个浏览器不能保存进度"); }
+    dirty = false; return;
+  }
+  if (mode !== "db" || readOnly) return;
+  if (writing) { saveTimer = setTimeout(flush, 400); return; }
+  writing = true; dirty = false; setSync("保存中…");
+  try {
+    await ref.set({ done: state.done, notes: state.notes, updatedAt: new Date().toISOString() });
+    setSync(dirty ? "保存中…" : "已同步");
+  } catch (e) {
+    if (e && e.code === "invalid_argument") { readOnly = true; setSync("只读：只有本人能修改进度"); renderAll(); }
+    else if (e && e.code === "quota_exceeded") { setSync("存储已满，进度没有保存"); }
+    else { setSync("保存失败，稍后再改一次就会重试"); dirty = true; }
+  } finally { writing = false; }
+}
+
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest(".stage-btn");
+  if (b) { select(b.dataset.id, true); return; }
+  const g = ev.target.closest("[data-go]");
+  if (g && !g.disabled) { select(STAGES[Number(g.dataset.go)].id, true); return; }
+  const cp = ev.target.closest("[data-copy]");
+  if (cp) {
+    const st = STAGES.find(s => s.id === cp.dataset.copy);
+    const done = (t) => { cp.textContent = t; setTimeout(() => { cp.textContent = "复制家教提示词"; }, 1800); };
+    const selectText = () => { const r = document.createRange(); r.selectNodeContents($("prompt-" + st.id)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done("已选中，按 ⌘C 复制"); };
+    try { navigator.clipboard.writeText(tutorPrompt(st)).then(() => done("已复制"), selectText); } catch (e) { selectText(); }
+  }
+});
+document.addEventListener("change", (ev) => {
+  const k = ev.target.dataset && ev.target.dataset.key;
+  if (!k || readOnly) return;
+  if (ev.target.checked) state.done[k] = true; else delete state.done[k];
+  ev.target.closest(".check").classList.toggle("is-checked", ev.target.checked);
+  renderTop(); renderRail();
+  scheduleSave(500);
+});
+document.addEventListener("input", (ev) => {
+  const id = ev.target.dataset && ev.target.dataset.note;
+  if (!id || readOnly) return;
+  state.notes[id] = ev.target.value.slice(0, 4000);
+  scheduleSave(1200);
+});
+document.addEventListener("focusout", (ev) => {
+  if (ev.target.dataset && ev.target.dataset.note && dirty) { clearTimeout(saveTimer); flush(); }
+});
+window.addEventListener("hashchange", () => select(location.hash.slice(1), false));
+
+function useLocal(msg) {
+  mode = "local";
+  try { const raw = localStorage.getItem(LOCAL_KEY); if (raw) { const s = JSON.parse(raw); state = { done: s.done || {}, notes: s.notes || {} }; } } catch (e) {}
+  setSync(msg);
+  renderTop();
+  select(location.hash.slice(1) || current, false);
+}
+
+(async function start() {
+  current = location.hash.slice(1) || nowStage();
+  select(current, false);
+  let db = null;
+  try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
+  if (!db) { useLocal("进度只保存在这个浏览器"); return; }
+  mode = "db";
+  ref = db.doc("progress/state");
+  let first = true;
+  const timer = setTimeout(() => setSync("暂时连不上进度存储，稍后会自动更新"), 10000);
+  ref.onSnapshot((snap) => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    if (dirty || writing || snap.metadata.hasPendingWrites) return;
+    const data = snap.exists ? snap.data() : null;
+    state = { done: Object.assign({}, data && data.done), notes: Object.assign({}, data && data.notes) };
+    if (first) { first = false; if (!location.hash) current = nowStage(); }
+    if (!snap.metadata.fromCache) setSync(data ? "已同步" : "还没有进度，勾选第一项开始");
+    renderAll();
+  }, (e) => {
+    clearTimeout(timer);
+    if (e && e.code === "revoked") { readOnly = true; setSync("进度暂时不可用"); renderAll(); }
+    else useLocal("同步不可用，进度只保存在这个浏览器");
+  });
+})();
+</script>
+
+</body>
+</html>
